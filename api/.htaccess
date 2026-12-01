@@ -1,0 +1,7 @@
+# Bloqueia acesso direto ao arquivo de configuração
+<Files "conexao.php">
+    Require all denied
+</Files>
+
+# Evita listagem de diretório
+Options -Indexes
