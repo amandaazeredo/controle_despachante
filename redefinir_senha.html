@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Redefinir Senha - Controle Despachante</title>
+  <link rel="icon" type="image/png" href="Imagens/logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="login-container">
+    <div class="logo">
+      <img src="Imagens/logo.png" alt="Logo">
+    </div>
+    <h2 style="margin-bottom:20px; text-align:center;">Redefinir Senha</h2>
+    <form id="formRedefinir" class="login-form">
+      <input type="hidden" id="token" value="">
+      <div class="input-group">
+        <label for="novaSenha">Nova Senha</label>
+        <input type="password" id="novaSenha" placeholder="Mínimo 6 caracteres" required>
+      </div>
+      <div class="input-group">
+        <label for="confirmarSenha">Confirmar Nova Senha</label>
+        <input type="password" id="confirmarSenha" placeholder="Repita a senha" required>
+      </div>
+      <button type="submit" class="btn-logar">Redefinir</button>
+      <p id="msgRedefinir" style="margin-top:14px; text-align:center; font-size:14px;"></p>
+      <a href="index.html" class="link-esqueci" style="margin-top:12px;">Voltar ao login</a>
+    </form>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token');
+    if (!token) {
+      document.getElementById('formRedefinir').style.display = 'none';
+      document.getElementById('msgRedefinir').style.color = '#f87171';
+      document.getElementById('msgRedefinir').textContent = 'Token ausente. Solicite um novo link.';
+    } else {
+      document.getElementById('token').value = token;
+    }
+
+    document.getElementById('formRedefinir').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nova = document.getElementById('novaSenha').value;
+      const conf = document.getElementById('confirmarSenha').value;
+      const msg  = document.getElementById('msgRedefinir');
+      const btn  = e.target.querySelector('button[type="submit"]');
+
+      msg.textContent = '';
+      btn.disabled = true;
+      btn.textContent = 'Salvando...';
+
+      try {
+        const fd = new FormData();
+        fd.append('token', token);
+        fd.append('nova_senha', nova);
+        fd.append('confirmar_senha', conf);
+
+        const resp = await fetch('api/redefinir_senha.php', {
+          method: 'POST',
+          body: fd,
+          credentials: 'same-origin',
+        });
+        const data = await resp.json();
+
+        msg.style.color = data.ok ? '#4ade80' : '#f87171';
+        msg.textContent = data.msg;
+
+        if (data.ok) {
+          setTimeout(() => window.location.href = 'index.html', 2000);
+        }
+      } catch (err) {
+        msg.style.color = '#f87171';
+        msg.textContent = 'Erro de conexão.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Redefinir';
+      }
+    });
+  </script>
+</body>
+</html>
